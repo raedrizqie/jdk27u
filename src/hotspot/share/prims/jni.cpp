@@ -3707,11 +3707,11 @@ static jint JNI_CreateJavaVM_inner(JavaVM **vm, void **penv, void *args) {
 _JNI_IMPORT_OR_EXPORT_ jint JNICALL JNI_CreateJavaVM(JavaVM **vm, void **penv, void *args) {
   jint result = JNI_ERR;
   // On Windows, let CreateJavaVM run with SEH protection
-#if defined(_WIN32) && !defined(USE_VECTORED_EXCEPTION_HANDLING)
+#if defined(_WIN32) && !defined(USE_VECTORED_EXCEPTION_HANDLING) && (!defined(__GNUC__) || defined(__clang__))
   __try {
 #endif
     result = JNI_CreateJavaVM_inner(vm, penv, args);
-#if defined(_WIN32) && !defined(USE_VECTORED_EXCEPTION_HANDLING)
+#if defined(_WIN32) && !defined(USE_VECTORED_EXCEPTION_HANDLING) && (!defined(__GNUC__) || defined(__clang__))
   } __except(topLevelExceptionFilter((_EXCEPTION_POINTERS*)_exception_info())) {
     // Nothing to do.
   }
@@ -3780,11 +3780,11 @@ static jint JNICALL jni_DestroyJavaVM_inner(JavaVM *vm) {
 jint JNICALL jni_DestroyJavaVM(JavaVM *vm) {
   jint result = JNI_ERR;
   // On Windows, we need SEH protection
-#if defined(_WIN32) && !defined(USE_VECTORED_EXCEPTION_HANDLING)
+#if defined(_WIN32) && !defined(USE_VECTORED_EXCEPTION_HANDLING) && (!defined(__GNUC__) || defined(__clang__))
   __try {
 #endif
     result = jni_DestroyJavaVM_inner(vm);
-#if defined(_WIN32) && !defined(USE_VECTORED_EXCEPTION_HANDLING)
+#if defined(_WIN32) && !defined(USE_VECTORED_EXCEPTION_HANDLING) && (!defined(__GNUC__) || defined(__clang__))
   } __except(topLevelExceptionFilter((_EXCEPTION_POINTERS*)_exception_info())) {
     // Nothing to do.
   }
