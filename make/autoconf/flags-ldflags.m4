@@ -51,7 +51,12 @@ AC_DEFUN([FLAGS_SETUP_LDFLAGS_HELPER],
     # add -z,now ("full relro" - more of the Global Offset Table GOT is marked read only)
     # add --no-as-needed to disable default --as-needed link flag on some GCC toolchains
     # add --icf=all (Identical Code Folding — merges identical functions)
-    BASIC_LDFLAGS="-Wl,-z,defs -Wl,-z,relro -Wl,-z,now -Wl,--no-as-needed -Wl,--exclude-libs,ALL"
+    if test "x$OPENJDK_TARGET_OS" = xwindows; then
+      BASIC_LDFLAGS="-fuse-ld=lld"
+      BASIC_LDFLAGS_JVM_ONLY="-mwindows"
+    else
+      BASIC_LDFLAGS="-Wl,-z,defs -Wl,-z,relro -Wl,-z,now -Wl,--no-as-needed -Wl,--exclude-libs,ALL"
+    fi
 
     BASIC_LDFLAGS_JVM_ONLY=""
     # Linux : remove unused code+data in link step
@@ -88,6 +93,10 @@ AC_DEFUN([FLAGS_SETUP_LDFLAGS_HELPER],
       BASIC_LDFLAGS="-Wl,-b64 -Wl,-brtl -Wl,-bnorwexec -Wl,-blibpath:/usr/lib:lib -Wl,-bnoexpall \
         -Wl,-bernotok -Wl,-bcdtors:mbr::s -Wl,-bdatapsize:64k -Wl,-btextpsize:64k -Wl,-bstackpsize:64k"
       BASIC_LDFLAGS_JVM_ONLY="$BASIC_LDFLAGS_JVM_ONLY -Wl,-lC_r -Wl,-bbigtoc"
+    fi
+    if test "x$OPENJDK_TARGET_OS" = xwindows; then
+      BASIC_LDFLAGS="-fuse-ld=lld"
+      BASIC_LDFLAGS_JVM_ONLY="-mwindows"
     fi
 
   elif test "x$TOOLCHAIN_TYPE" = xmicrosoft; then
