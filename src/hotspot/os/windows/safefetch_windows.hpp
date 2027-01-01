@@ -31,6 +31,13 @@
 
 // On windows, we use structured exception handling to implement SafeFetch
 
+#if defined(__MINGW32__) && !defined(__clang__)
+
+int SafeFetch32_impl(int* adr, int errValue);
+intptr_t SafeFetchN_impl(intptr_t* adr, intptr_t errValue);
+
+#else
+
 template <class T>
 ATTRIBUTE_NO_ASAN inline T SafeFetchXX(const T* adr, T errValue) {
   T v = 0;
@@ -50,5 +57,7 @@ inline int SafeFetch32_impl(const int* adr, int errValue) {
 inline intptr_t SafeFetchN_impl(const intptr_t* adr, intptr_t errValue) {
   return SafeFetchXX<intptr_t>(adr, errValue);
 }
+
+#endif
 
 #endif
