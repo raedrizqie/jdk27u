@@ -41,6 +41,7 @@ ThreadCrashProtection::ThreadCrashProtection() {
 //
 bool ThreadCrashProtection::call(CrashProtectionCallback& cb) {
   bool success = true;
+#if !defined(__GNUC__) || defined(__clang__)
   __try {
     _crash_protection = this;
     cb.call();
@@ -48,6 +49,7 @@ bool ThreadCrashProtection::call(CrashProtectionCallback& cb) {
     // only for protection, nothing to do
     success = false;
   }
+#endif
   _crash_protection = nullptr;
   _protected_thread = nullptr;
   return success;
