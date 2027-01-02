@@ -62,6 +62,25 @@
 #define KEYSTORE_LOCATION_CURRENTUSER  0
 #define KEYSTORE_LOCATION_LOCALMACHINE 1
 
+#if defined(__GNUC__) && !defined(__clang__)
+#undef __try
+#undef __finally
+#undef __leave
+
+#define _SEH_CONCAT2(a, b) a##b
+#define _SEH_CONCAT(a, b) _SEH_CONCAT2(a, b)
+
+#define __try \
+  if (true)
+
+#define __leave \
+  goto _seh_finally_label
+
+#define __finally \
+  _seh_finally_label:; \
+  if (true)
+#endif
+
 #define SS_CHECK(Status) \
         if (Status != ERROR_SUCCESS) { \
             ThrowException(env, SIGNATURE_EXCEPTION, Status); \
